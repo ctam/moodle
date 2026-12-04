@@ -113,6 +113,17 @@ class questionnaire {
     public int $courseid = 0;
 
     /**
+     * @var int Questionnaire instance id (questionnaire.id). 0 in survey-only mode.
+     *
+     * Moodle core (e.g. calendar tests) treats the object returned by a module generator as the module record
+     * and reads ->id and ->cmid from it, so these are exposed as properties as well as via id() / coursemodule().
+     */
+    public int $id = 0;
+
+    /** @var int Course module id. 0 in survey-only mode. */
+    public int $cmid = 0;
+
+    /**
      * Construct from a questionnaire instance id, optionally with a pre-loaded persistent and cm.
      *
      * Pass all arguments null to construct an "empty" instance for survey-only mode;
@@ -150,6 +161,8 @@ class questionnaire {
             );
         }
 
+        $this->id = (int) $this->modulerecord->get('id');
+        $this->cmid = (int) $this->coursemodule->id;
         $this->context = context_module::instance($this->coursemodule->id);
         $this->course = get_course($this->modulerecord->get('course'));
         $sid = $this->modulerecord->get('sid');
@@ -226,36 +239,6 @@ class questionnaire {
             throw new \moodle_exception('nopermissions', 'mod_questionnaire');
         }
         return $questionnaire;
-    }
-
-    /**
-     * Provide read access to the standard module-record properties.
-     *
-     * Moodle core (e.g. calendar and course tests) treats the object returned by a module generator as the module
-     * record, and reads `->id` and `->cmid` from it. Map those to the existing accessors.
-     *
-     * @param string $name Property name.
-     * @return int|null The value for 'id' or 'cmid'; null (with a debugging notice) for anything else.
-     */
-    public function __get(string $name): ?int {
-        switch ($name) {
-            case 'id':
-                return $this->id();
-            case 'cmid':
-                return (int) ($this->coursemodule?->id ?? 0);
-        }
-        debugging("Undefined property: " . static::class . "::\${$name}", DEBUG_DEVELOPER);
-        return null;
-    }
-
-    /**
-     * Support isset()/empty() on the properties provided by __get().
-     *
-     * @param string $name Property name.
-     * @return bool
-     */
-    public function __isset(string $name): bool {
-        return in_array($name, ['id', 'cmid'], true);
     }
 
     /**
