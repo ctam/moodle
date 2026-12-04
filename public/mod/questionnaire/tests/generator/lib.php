@@ -108,8 +108,7 @@ class mod_questionnaire_generator extends testing_module_generator {
 
         $this->questionnaires[$instance->id] = $questionnaire;
 
-        // return $questionnaire;
-        return $instance;
+        return $questionnaire;
     }
 
     /**

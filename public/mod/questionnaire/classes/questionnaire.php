@@ -229,6 +229,36 @@ class questionnaire {
     }
 
     /**
+     * Provide read access to the standard module-record properties.
+     *
+     * Moodle core (e.g. calendar and course tests) treats the object returned by a module generator as the module
+     * record, and reads `->id` and `->cmid` from it. Map those to the existing accessors.
+     *
+     * @param string $name Property name.
+     * @return int|null The value for 'id' or 'cmid'; null (with a debugging notice) for anything else.
+     */
+    public function __get(string $name): ?int {
+        switch ($name) {
+            case 'id':
+                return $this->id();
+            case 'cmid':
+                return (int) ($this->coursemodule?->id ?? 0);
+        }
+        debugging("Undefined property: " . static::class . "::\${$name}", DEBUG_DEVELOPER);
+        return null;
+    }
+
+    /**
+     * Support isset()/empty() on the properties provided by __get().
+     *
+     * @param string $name Property name.
+     * @return bool
+     */
+    public function __isset(string $name): bool {
+        return in_array($name, ['id', 'cmid'], true);
+    }
+
+    /**
      * Get the id of the questionnaire instance. Returns 0 in survey-only mode.
      *
      * @return int
